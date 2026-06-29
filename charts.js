@@ -182,14 +182,24 @@ function renderDonut({ wdCounts }) {
   });
 
   const legendEl = document.getElementById("donut-legend");
-  WEEKDAYS.forEach((day, i) => {
-    const pct  = total ? ((wdCounts[i] / total) * 100).toFixed(1) : "0.0";
+  legendEl.innerHTML = ""; // Clear existing items if any
+
+  // Map weekdays to their data, then sort descending by count
+  const sortedLegendData = WEEKDAYS.map((day, i) => ({
+    name: day,
+    count: wdCounts[i],
+    color: WEEKDAY_COLORS[i]
+  })).sort((a, b) => b.count - a.count);
+
+  // Render the sorted legend items
+  sortedLegendData.forEach(({ name, count, color }) => {
+    const pct  = total ? ((count / total) * 100).toFixed(1) : "0.0";
     const item = document.createElement("div");
     item.className = "legend-item";
     item.innerHTML = `
-      <span class="legend-dot" style="background:${WEEKDAY_COLORS[i]}"></span>
-      <span class="legend-name">${day}</span>
-      <span class="legend-count">${wdCounts[i]}</span>
+      <span class="legend-dot" style="background:${color}"></span>
+      <span class="legend-name">${name}</span>
+      <span class="legend-count">${count}</span>
       <span class="legend-pct">${pct}%</span>
     `;
     legendEl.appendChild(item);
