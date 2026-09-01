@@ -249,13 +249,18 @@ function renderYearChart({ years, yrMap }) {
 }
 
 /* ──────────────────────────────────────────────
-   MONTHLY CHARTS — one per year
+   MONTHLY CHARTS — one per year (latest year first)
    ────────────────────────────────────────────── */
 function renderMonthCharts({ years, yrMonthMap }) {
   const container = document.getElementById("month-charts-container");
   container.innerHTML = ""; // clear placeholder
 
-  years.forEach((year, yi) => {
+  // Display latest year first, but keep each year's palette colour
+  // tied to its original (ascending) position so colours stay stable.
+  const orderedYears = [...years].reverse();
+
+  orderedYears.forEach((year, orderIdx) => {
+    const yi      = years.indexOf(year);
     const color   = YEAR_PALETTE[yi % YEAR_PALETTE.length];
     const counts  = yrMonthMap[year];
     const maxVal  = Math.max(...counts);
@@ -264,7 +269,7 @@ function renderMonthCharts({ years, yrMonthMap }) {
     // Wrapper card
     const card = document.createElement("div");
     card.className = "chart-card month-year-card";
-    card.style.animationDelay = `${0.1 * yi}s`;
+    card.style.animationDelay = `${0.1 * orderIdx}s`;
     card.innerHTML = `
       <h2 class="chart-title">${year}</h2>
       <p class="chart-sub">${counts.reduce((a,b)=>a+b,0)} entries across ${counts.filter(v=>v>0).length} months</p>
